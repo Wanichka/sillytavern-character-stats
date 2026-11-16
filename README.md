@@ -2,6 +2,15 @@
 
 A theme-aware SillyTavern extension for viewing the user's and NPCs' current stats beside a large portrait. Works as a standalone window or as a block inside [Roleplay Tools](https://github.com/Wanichka/sillytavern-roleplay-tools).
 
+![Character Stats player profile showing a portrait, appearance, outfit, inventory, and scene details](docs/screenshots/player-profile.png)
+
+<details>
+<summary>NPC profile</summary>
+
+![Character Stats NPC profile showing a portrait, appearance, outfit, current state, and status meters](docs/screenshots/npc-profile.png)
+
+</details>
+
 ## Features
 
 - A compact header picker with **In scene** and **All characters** filters and a persistent per-chat roster.
