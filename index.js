@@ -189,7 +189,9 @@ function avatarSources(name) {
     if (settings.people[name]?.imageFile) return [fileUrl(settings.people[name].imageFile)];
     if (name === '@user' || !settings.shareAvatars) return [];
     const owner = resolveOwner(name, {}, profile);
-    if (safeImage(profile.uploads?.[owner])) return [profile.uploads[owner]];
+    const sharedUpload = profile.uploads?.[owner];
+    if (safeImage(sharedUpload) || (typeof sharedUpload === 'string'
+        && /^\/user\/images\/character-thoughts\/[a-f0-9]{32}\.(png|jpeg|webp|gif)$/.test(sharedUpload))) return [sharedUpload];
     const file = profile.avatars?.[owner];
     if (!file || !/^[^/\\\x00-\x1f]+$/.test(file) || ['.', '..'].includes(file)) return [];
     const folder = profile.folder || 'default';
