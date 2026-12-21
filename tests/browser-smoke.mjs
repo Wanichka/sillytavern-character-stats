@@ -115,6 +115,21 @@ try {
     assert.equal(await evaluate(`document.querySelector('.cs-meter-pain .cs-meter-comment').textContent`), 'ничего не болит');
     assert.equal(await evaluate(`new Set([...document.querySelectorAll('.cs-meter-track > div')].map(node=>getComputedStyle(node).backgroundColor)).size`), 3);
     assert.equal(await evaluate(`document.querySelectorAll('.cs-meters').length`), 1);
+    // Georgia uses different widths for 0 and 1, even with tabular-nums.
+    assert.ok(await evaluate(`(() => {
+        const time = document.querySelector('.cs-time .cs-value');
+        const date = document.querySelector('.cs-date');
+        const original = time.textContent;
+        try {
+            const offsets = ['11:12', '00:00', '09:45', '18:38', '23:59'].map(value => {
+                time.textContent = value;
+                return date.getBoundingClientRect().left;
+            });
+            return new Set(offsets).size === 1;
+        } finally {
+            time.textContent = original;
+        }
+    })()`), 'The date divider stays fixed as the clock changes');
     // Only the Items tab overflows. A classic scrollbar must not shrink the portrait or reflow the header.
     const [statusView, itemsView, restoredView] = await evaluate(`(() => {
         const panel = document.querySelector('#cs-panel');
