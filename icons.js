@@ -1,4 +1,4 @@
-// Lucide SVG files are bundled locally. See assets/icons/LICENSE.
+// Local SVG files. See assets/icons/LICENSE for the Lucide icons.
 export const ICON_FILES = {
     activity: './assets/icons/activity.svg',
     shirt: './assets/icons/shirt.svg',
@@ -10,6 +10,16 @@ export const ICON_FILES = {
     'location-dot': './assets/icons/map-pin.svg',
     'calendar-days': './assets/icons/calendar-days.svg',
     clock: './assets/icons/clock.svg',
+    'sun': './assets/icons/weather-sun.svg',
+    'moon': './assets/icons/weather-moon.svg',
+    'cloud': './assets/icons/weather-cloud.svg',
+    'cloud-moon': './assets/icons/weather-cloud-moon.svg',
+    'rain': './assets/icons/weather-rain.svg',
+    'storm': './assets/icons/weather-storm.svg',
+    'wind': './assets/icons/weather-wind.svg',
+    'fog': './assets/icons/weather-fog.svg',
+    'snow': './assets/icons/weather-snow.svg',
+    'thermometer': './assets/icons/weather-thermometer.svg',
     'cloud-sun': './assets/icons/cloud-sun.svg',
     image: './assets/icons/image.svg',
     eraser: './assets/icons/eraser.svg',

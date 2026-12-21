@@ -115,6 +115,13 @@ try {
     assert.equal(await evaluate(`document.querySelector('.cs-meter-pain .cs-meter-comment').textContent`), 'ничего не болит');
     assert.equal(await evaluate(`new Set([...document.querySelectorAll('.cs-meter-track > div')].map(node=>getComputedStyle(node).backgroundColor)).size`), 3);
     assert.equal(await evaluate(`document.querySelectorAll('.cs-meters').length`), 1);
+    const checkWeather = async () => {
+        assert.equal(await evaluate(`document.querySelector('.cs-weather h3').textContent`), 'Погода');
+        assert.equal(await evaluate(`document.querySelector('.cs-weather h3 .cs-icon').dataset.icon`), 'sun');
+        assert.ok(await evaluate(`document.querySelector('.cs-weather h3').offsetHeight > 10`));
+        assert.equal(await evaluate(`document.querySelector('.cs-weather .cs-value').textContent`), 'Ясный осенний день ☀');
+    };
+    await checkWeather();
     // Georgia uses different widths for 0 and 1, even with tabular-nums.
     assert.ok(await evaluate(`(() => {
         const time = document.querySelector('.cs-time .cs-value');
@@ -237,6 +244,7 @@ try {
     assert.equal(await evaluate(`document.querySelector('.cs-presence').textContent`), 'Вне сцены');
     assert.deepEqual(await evaluate(`[...document.querySelectorAll('.cs-npc .cs-card')].map(node=>node.classList[1])`), ['cs-time','cs-date','cs-state','cs-weather','cs-meters','cs-outfit','cs-appearance','cs-notes']);
     assert.equal(await evaluate(`document.querySelectorAll('.cs-profile-tabs').length`), 0);
+    await checkWeather();
     assert.deepEqual(await evaluate(`[...document.querySelectorAll('.cs-meter-track')].map(node=>node.getAttribute('aria-valuenow'))`), ['42','18','0']);
     assert.ok(await evaluate(`document.querySelector('.cs-meter-arousal .cs-meter-comment').textContent.includes('самоконтролем')`));
     assert.equal(await evaluate(`document.querySelector('.cs-outfit').open`), true, 'NPC outfit has an independent preference');

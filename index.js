@@ -4,6 +4,7 @@ import { FIELDS, METER_FIELDS, clean, nameKey, resolveOwner, displayName, replay
 import { defaults, chatKey, createSettingsStore, readJSON, sharedProfile, backup, importBackup, safeImage } from './storage.js';
 import { registerRoleplayPanel, isRoleplayDocked } from './roleplay-tools-adapter.js';
 import { ICON_FILES } from './icons.js';
+import { weatherIcon } from './weather.js';
 import { createFileSettingsStore, fileUrl } from './file-storage.js';
 
 const WORDS = {
@@ -67,7 +68,7 @@ const WORDS = {
         unsaved: 'Unsaved changes', squareOnly: 'NPC portraits must be square. The previous portrait has been kept.',
     },
 };
-const ICONS = { appearance: 'clipboard-list', outfit: 'shirt', inventory: 'bag-shopping', cycle: 'sparkle', state: 'location-dot', location: 'location-dot', date: 'calendar-days', time: 'clock', weather: 'cloud-sun' };
+const ICONS = { appearance: 'clipboard-list', outfit: 'shirt', inventory: 'bag-shopping', cycle: 'sparkle', state: 'location-dot', location: 'location-dot', date: 'calendar-days', time: 'clock' };
 let settings = defaults(), state, activeKey = null, profile = {}, settingsOpen = false, editingPerson = '@user';
 let panel, body, title, launcher, notice, settingsButton, pickerHost, lastShared = [], pendingRefresh;
 let refreshId = 0, storageWarning = '', storageLoadFailed = false, stale = false;
@@ -314,7 +315,7 @@ function renderCharacter() {
     if (when.childElementCount) layout.append(when);
     if (isUser && settings.visible.location && state.scene.location) layout.append(card('location', state.scene.location));
     if (!isUser && settings.visible.state && fields.state) layout.append(card('state', fields.state));
-    if (settings.visible.weather && state.scene.weather) layout.append(card('weather', state.scene.weather, true));
+    if (settings.visible.weather && state.scene.weather) layout.append(card('weather', state.scene.weather));
 
     const meters = meterCard(fields);
     if (isUser) {
@@ -451,7 +452,8 @@ function meterCard(fields) {
 }
 function card(field, data, compact = false) {
     const node = element(field === 'outfit' ? 'details' : 'section', `cs-card cs-${field} ${compact ? 'cs-compact' : ''}`);
-    const label = element('h3'); label.append(icon(ICONS[field]));
+    const glyph = field === 'weather' ? weatherIcon(data.value, state.scene.time?.value) : ICONS[field];
+    const label = element('h3'); label.append(icon(glyph));
     label.append(document.createTextNode(t(field)));
     if (field === 'outfit') {
         const owner = settings.selected, capturedKey = activeKey;
@@ -467,10 +469,7 @@ function card(field, data, compact = false) {
             settings.people[owner] = { ...settings.people[owner], outfitCollapsed: !node.open }; persist();
         });
     } else {
-        if (compact) {
-            label.classList.add('cs-sr-only');
-            if (field === 'weather') node.append(icon('cloud-sun'));
-        }
+        if (compact) label.classList.add('cs-sr-only');
         node.append(label);
     }
     sourceTitle(node, data);

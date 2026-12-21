@@ -22,7 +22,7 @@ A theme-aware SillyTavern extension for viewing the user's and NPCs' current sta
 - **Arousal, fatigue and pain** share one row. **Details** toggles the comments for that character. Unrecognized values remain visible as text.
 - Optional **Notes** below the profile, saved separately for each character in each chat.
 - **Collapsible outfits** for both the user and NPCs. Click the outfit header or use the keyboard; the expanded/collapsed choice is remembered separately for each person in each chat. Existing chats start expanded.
-- Scene date, time, and weather are shown as supplied, including long weather descriptions. No extra time-of-day label is invented.
+- Scene date, time, and weather are shown as supplied, including long weather descriptions. The Weather heading uses a local icon selected from Russian or English descriptions and emoji. Explicit sky cues take priority over the scene clock. For clear or partly cloudy skies without a day/night cue, 20:00–05:59 is treated as night. A thermometer indicates an unrecognized description. This is a visual heuristic, with no model requests or new tags.
 - Reuse Character Thoughts avatars, aliases, and display names, with optional per-chat overrides.
 - Choose visible sections and individual meters in settings.
 - SillyTavern theme colors and body font, with Georgia for character names, headings and scene time. SVG icons are bundled locally.

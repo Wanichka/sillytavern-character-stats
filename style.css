@@ -147,9 +147,7 @@
 #cs-panel .cs-time .cs-value { min-width: 2.8em; text-align: center; transform: translateY(-0.1em); }
 #cs-panel .cs-date { font-size: 16px; }
 #cs-panel .cs-time + .cs-date { padding-left: 15px; border-left: 1px solid var(--cs-border); }
-#cs-panel .cs-layout .cs-weather { display: flex; align-items: flex-start; gap: 9px; margin: 0 0 14px; }
-#cs-panel .cs-weather > .cs-icon { color: var(--cs-gold); width: 24px; height: 24px; flex-basis: 24px; }
-#cs-panel .cs-scene-row + .cs-weather { margin-top: 14px; }
+#cs-panel :is(.cs-location, .cs-state) + .cs-weather { padding-top: 0; }
 #cs-panel .cs-profile-tabs { display: flex; gap: 10px; border-bottom: 1px solid var(--cs-border); }
 #cs-panel .cs-button.cs-profile-tab { display: flex; align-items: center; justify-content: center; gap: 8px; flex: 1; min-width: 0; padding: 9px 0; border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: transparent; font-size: 16px; color: var(--cs-muted); }
 #cs-panel .cs-profile-tab[aria-pressed=true] { border-bottom-color: var(--cs-accent); color: color-mix(in srgb, var(--cs-accent) 60%, var(--cs-text)); background: color-mix(in srgb, var(--cs-accent) 7%, transparent); }
