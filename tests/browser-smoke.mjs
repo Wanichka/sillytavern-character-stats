@@ -133,7 +133,7 @@ try {
     assert.equal(await evaluate(`document.querySelectorAll('.cs-choice').length`), 2); // user + Camilla
     assert.equal(await evaluate(`!!document.querySelector('.cs-layout .cs-state')`), false);
     assert.equal(await evaluate(`!!document.querySelector('.cs-ornament')||!!document.querySelector('.cs-scene-label')`), false);
-    assert.ok((await evaluate(`getComputedStyle(document.querySelector('.cs-person-heading h2')).fontFamily`)).includes('Segoe UI'));
+    assert.ok(await evaluate(`['.cs-title', '.cs-card h3'].every(s => getComputedStyle(document.querySelector(s)).fontWeight === '700')`));
     assert.equal(await evaluate(`document.querySelectorAll('.cs-name-divider').length`), 1);
     assert.ok(await evaluate(`document.querySelector('.cs-cycle').getBoundingClientRect().width>=document.querySelector('.cs-upper').getBoundingClientRect().width-1`));
     assert.ok(await evaluate(`!!document.querySelector('.cs-notes').closest('.cs-layout')`));
@@ -150,7 +150,14 @@ try {
     assert.deepEqual(await evaluate(`[...document.querySelector('.cs-cycle-bottom').children].map(node=>node.textContent)`), ['Беременность: Нет', 'Риск: Нет']);
     await evaluate(`ctx.chat[0].mes=cycleFixtureMessage;emit('MESSAGE_EDITED')`);
     await waitFor(`document.querySelector('.cs-cycle-track')?.getAttribute('aria-valuenow')==='29'`);
-    assert.equal(await evaluate(`new Set([...document.querySelectorAll('.cs-person-heading h2,.cs-card h3,.cs-value,.cs-picker-trigger')].map(node=>getComputedStyle(node).fontFamily)).size`), 1);
+    // Headings and time retain their display face when the theme changes.
+    await evaluate(`document.documentElement.style.setProperty('--mainFontFamily', 'Arial, sans-serif')`);
+    assert.ok(await evaluate(`['.cs-title', '.cs-person-heading h2', '.cs-card h3', '.cs-time .cs-value', '.cs-meter-toggle']
+        .every(s => getComputedStyle(document.querySelector(s)).fontFamily.startsWith('Georgia'))`));
+    assert.ok(await evaluate(`['.cs-appearance .cs-value', '.cs-date .cs-value', '.cs-picker-trigger', '.cs-profile-tab', '.cs-meter-hint']
+        .every(s => getComputedStyle(document.querySelector(s)).fontFamily.startsWith('Arial'))`));
+    await evaluate(`document.documentElement.style.removeProperty('--mainFontFamily')`);
+    assert.ok(await evaluate(`getComputedStyle(document.querySelector('.cs-appearance .cs-value')).fontFamily.startsWith('Georgia')`));
     assert.equal(await evaluate(`!!document.querySelector('.cs-portrait-actions')`), false);
     assert.equal(await evaluate(`document.querySelector('.cs-title-wrap .cs-icon').dataset.icon===document.querySelector('.cs-cycle h3 .cs-icon').dataset.icon`), false);
     assert.equal(await evaluate(`!!document.querySelector('.cs-switcher')`), false);

@@ -25,7 +25,7 @@ A theme-aware SillyTavern extension for viewing the user's and NPCs' current sta
 - Scene date, time, and weather are shown as supplied, including long weather descriptions. No extra time-of-day label is invented.
 - Reuse Character Thoughts avatars, aliases, and display names, with optional per-chat overrides.
 - Choose visible sections and individual meters in settings.
-- SillyTavern theme colors, Segoe UI with sans-serif fallbacks, and locally bundled SVG icons.
+- SillyTavern theme colors and body font, with Georgia for character names, headings and scene time. SVG icons are bundled locally.
 - Standalone and Roleplay Tools docking modes, Russian and English interfaces, and per-chat JSON backups.
 - Disk-backed profiles and separate avatar files in SillyTavern, with verified migration from older browser storage.
 
