@@ -9,9 +9,10 @@ import { createFileSettingsStore, fileUrl } from './file-storage.js';
 const WORDS = {
     ru: {
         title: 'Профиль', appearance: 'Внешность', settings: 'Настройки', refresh: 'Обновить данные', close: 'Закрыть', back: 'Назад',
-        user: 'Юзер', scene: 'В сцене', all: 'Все персонажи', outfit: 'Одежда', inventory: 'Инвентарь', cycle: 'Статус цикла',
+        user: 'Юзер', scene: 'В сцене', all: 'Все персонажи', outfit: 'Одежда', inventory: 'Инвентарь', cycle: 'Цикл',
+        status: 'Состояние', items: 'Вещи', more: 'Подробнее', less: 'Свернуть',
         state: 'Текущее состояние', location: 'Локация', date: 'Дата', time: 'Время', weather: 'Погода',
-        arousal: 'Возбуждение', fatigue: 'Усталость', pain: 'Боль', indicators: 'Показатели состояния', expandOutfit: 'Развернуть одежду', collapseOutfit: 'Свернуть одежду',
+        arousal: 'Возбуждение', fatigue: 'Усталость', pain: 'Боль', indicators: 'Самочувствие', expandOutfit: 'Развернуть одежду', collapseOutfit: 'Свернуть одежду',
         currentScene: 'Текущая сцена', empty: 'Нет данных', noChat: 'Открой чат, чтобы посмотреть данные персонажей.',
         noStats: 'В сообщениях пока нет инфоблоков. Панель заполнится после ответа с нужными тегами.',
         present: 'В сцене', absent: 'Вне сцены', unknown: 'Присутствие неизвестно', userBadge: 'Персонаж пользователя',
@@ -38,9 +39,10 @@ const WORDS = {
     },
     en: {
         title: 'Profile', appearance: 'Appearance', settings: 'Settings', refresh: 'Refresh stats', close: 'Close', back: 'Back',
-        user: 'User', scene: 'In scene', all: 'All characters', outfit: 'Outfit', inventory: 'Inventory', cycle: 'Cycle Status',
+        user: 'User', scene: 'In scene', all: 'All characters', outfit: 'Outfit', inventory: 'Inventory', cycle: 'Cycle',
+        status: 'Status', items: 'Items', more: 'Details', less: 'Collapse',
         state: 'Current state', location: 'Location', date: 'Date', time: 'Time', weather: 'Weather',
-        arousal: 'Arousal', fatigue: 'Fatigue', pain: 'Pain', indicators: 'State indicators', expandOutfit: 'Expand outfit', collapseOutfit: 'Collapse outfit',
+        arousal: 'Arousal', fatigue: 'Fatigue', pain: 'Pain', indicators: 'Condition', expandOutfit: 'Expand outfit', collapseOutfit: 'Collapse outfit',
         currentScene: 'Current scene', empty: 'No data', noChat: 'Open a chat to view character stats.',
         noStats: 'No info blocks yet. The panel will fill after a reply containing the supported tags.',
         present: 'In scene', absent: 'Outside scene', unknown: 'Presence unknown', userBadge: 'User character',
@@ -69,6 +71,8 @@ const ICONS = { appearance: 'clipboard-list', outfit: 'shirt', inventory: 'bag-s
 let settings = defaults(), state, activeKey = null, profile = {}, settingsOpen = false, editingPerson = '@user';
 let panel, body, title, launcher, notice, settingsButton, pickerHost, lastShared = [], pendingRefresh;
 let refreshId = 0, storageWarning = '', storageLoadFailed = false, stale = false;
+let itemsOpen = false;
+const expandedMeters = new Set();
 const parseCache = new WeakMap();
 const settingsStore = createFileSettingsStore({ fetch: (...args) => window.fetch(...args), getRequestHeaders: () => context()?.getRequestHeaders?.() || { 'Content-Type': 'application/json' }, hash: getStringHash, legacy: createSettingsStore(window) });
 const readableStorage = { getItem(key) { try { return window.localStorage.getItem(key); } catch { return null; } } };
@@ -145,6 +149,7 @@ async function refresh() {
         try { loaded = await settingsStore.load(key); } catch (error) { loaded = error.settings || defaults(); loadError = error; }
         if (request !== refreshId || key !== chatKey(context())) return;
         activeKey = key; settings = loaded;
+        itemsOpen = false; expandedMeters.clear();
         storageLoadFailed = !!loadError && !loadError.settings;
         settingsOpen = false; editingPerson = '@user'; notify('');
         storageWarning = loadError ? storageMessage(loadError) : '';
@@ -282,20 +287,16 @@ function renderCharacter() {
     const upper = element('div', 'cs-upper');
     const portrait = element('div', 'cs-portrait');
     portrait.append(avatar(selected, true));
-    for (const corner of ['tl', 'tr', 'bl', 'br']) {
-        const ornament = element('span', `cs-frame-corner cs-corner-${corner}`);
-        ornament.setAttribute('aria-hidden', 'true'); portrait.append(ornament);
-    }
     portrait.append(button(t('portrait'), 'image', () => uploadPortrait(selected), 'cs-portrait-edit'));
     const details = element('div', 'cs-details');
     const identity = element('div', 'cs-identity');
     const heading = element('div', 'cs-person-heading');
-    const divider = element('div', 'cs-name-divider'); divider.setAttribute('aria-hidden', 'true'); divider.append(element('i'));
+    const divider = element('div', 'cs-name-divider'); divider.setAttribute('aria-hidden', 'true');
     heading.append(element('h2', '', personLabel(selected)), divider); identity.append(heading);
     if (settings.visible.birthday) identity.append(birthdayControl(selected));
     if (!isUser) {
         const status = element('div', 'cs-status-line');
-        status.append(element('span', 'cs-presence', t(character?.presence || 'unknown')));
+        status.append(icon('sparkle'), element('span', 'cs-presence', t(character?.presence || 'unknown')));
         if (fields.mood?.value) {
             const mood = element('span', 'cs-mood', fields.mood.value); sourceTitle(mood, fields.mood); status.append(mood);
         }
@@ -305,20 +306,58 @@ function renderCharacter() {
     // NPC: the square portrait sits beside the identity only; appearance follows at full width.
     const appearance = settings.visible.appearance && fields.info ? card('appearance', fields.info) : null;
     if (appearance && isUser) details.append(appearance);
-    if (isUser) for (const field of ['outfit', 'inventory']) if (settings.visible[field]) details.append(card(field, fields[field]));
     upper.append(portrait, details); layout.append(upper);
-    if (appearance && !isUser) layout.append(appearance);
-    if (!isUser) for (const field of ['outfit', 'state']) if (settings.visible[field] && fields[field]) layout.append(card(field, fields[field]));
-    if (isUser && settings.visible.cycle) layout.append(card('cycle', fields.cycle));
-    const meters = meterCard(fields);
-    if (meters) layout.append(meters);
+    const when = element('div', 'cs-scene-row');
+    for (const field of ['time', 'date']) {
+        if (settings.visible[field] && state.scene[field]) when.append(card(field, state.scene[field], true));
+    }
+    if (when.childElementCount) layout.append(when);
     if (isUser && settings.visible.location && state.scene.location) layout.append(card('location', state.scene.location));
+    if (!isUser && settings.visible.state && fields.state) layout.append(card('state', fields.state));
+    if (settings.visible.weather && state.scene.weather) layout.append(card('weather', state.scene.weather, true));
+
+    const meters = meterCard(fields);
+    if (isUser) {
+        const status = element('div', 'cs-status-page');
+        const items = element('div', 'cs-items-page');
+        if (settings.visible.cycle) status.append(card('cycle', fields.cycle));
+        if (meters) status.append(meters);
+        for (const field of ['outfit', 'inventory']) {
+            if (settings.visible[field]) items.append(card(field, fields[field]));
+        }
+        if (status.childElementCount && items.childElementCount) {
+            layout.append(profileTabs(status, items));
+        }
+        if (status.childElementCount) layout.append(status);
+        if (items.childElementCount) layout.append(items);
+    } else {
+        if (meters) layout.append(meters);
+        if (settings.visible.outfit && fields.outfit) layout.append(card('outfit', fields.outfit));
+        if (appearance) layout.append(appearance);
+    }
     if (settings.visible.notes) layout.append(notesCard(selected));
-    const row = element('div', 'cs-scene-row');
-    for (const field of ['date', 'time', 'weather']) if (settings.visible[field] && state.scene[field]) row.append(card(field, state.scene[field], true));
-    if (row.childElementCount) layout.append(row);
-    if (!Object.keys(fields).length && !Object.keys(state.scene).length) details.append(element('p', 'cs-empty', t('noStats')));
+    if (!Object.keys(fields).length && !Object.keys(state.scene).length) layout.append(element('p', 'cs-empty', t('noStats')));
     body.append(layout);
+}
+function profileTabs(status, items) {
+    const tabs = element('div', 'cs-profile-tabs');
+    tabs.setAttribute('role', 'group'); tabs.setAttribute('aria-label', t('title'));
+    const control = (label, glyph, showItems) => {
+        const tab = button(t(label), glyph, () => selectPage(showItems), 'cs-profile-tab');
+        tab.append(document.createTextNode(t(label)));
+        return tab;
+    };
+    const first = control('status', 'activity', false);
+    const second = control('items', 'bag-shopping', true);
+    function selectPage(showItems) {
+        itemsOpen = showItems;
+        status.hidden = showItems; items.hidden = !showItems;
+        first.setAttribute('aria-pressed', String(!showItems));
+        second.setAttribute('aria-pressed', String(showItems));
+    }
+    tabs.append(first, second);
+    selectPage(itemsOpen);
+    return tabs;
 }
 function birthdayControl(owner) {
     const row = element('div', 'cs-birthday-row');
@@ -363,6 +402,9 @@ function notesCard(owner) {
 function sourceTitle(node, field) { if (field) node.title = `${t('source')} #${field.source}`; }
 function meterCard(fields) {
     const node = element('section', 'cs-card cs-meters'); node.setAttribute('aria-label', t('indicators'));
+    const grid = element('div', 'cs-meter-grid');
+    const owner = settings.selected;
+    let hasComments = false;
     for (const field of METER_FIELDS) {
         const data = fields[field];
         if (!settings.visible[field] || !data?.value) continue;
@@ -370,17 +412,42 @@ function meterCard(fields) {
         const heading = element('div', 'cs-meter-heading'); heading.append(element('strong', 'cs-meter-label', t(field)));
         const details = meterDetails(data.value);
         if (details) {
-            heading.append(element('span', 'cs-meter-value', `${details.level} / 100`));
+            heading.append(element('span', 'cs-meter-value', `${details.level}%`));
             const track = element('div', 'cs-meter-track');
             track.setAttribute('role', 'progressbar'); track.setAttribute('aria-label', t(field));
             track.setAttribute('aria-valuemin', '0'); track.setAttribute('aria-valuemax', '100'); track.setAttribute('aria-valuenow', String(details.level));
             const fill = element('div'); fill.style.width = `${details.level}%`; track.append(fill);
             row.append(heading, track);
-            if (details.comment) row.append(element('p', 'cs-meter-comment', details.comment));
+            if (details.comment) {
+                hasComments = true;
+                row.append(element('p', 'cs-meter-comment cs-detail', details.comment));
+            }
         } else row.append(heading, element('p', 'cs-meter-comment', data.value));
-        node.append(row);
+        grid.append(row);
     }
-    return node.childElementCount ? node : null;
+    if (!grid.childElementCount) return null;
+    const label = element('h3');
+    label.append(icon('activity'), document.createTextNode(t('indicators')));
+    if (hasComments) {
+        const toggle = button(t('indicators'), null, () => {
+            if (expandedMeters.has(owner)) expandedMeters.delete(owner);
+            else expandedMeters.add(owner);
+            sync();
+        }, 'cs-meter-toggle');
+        const hint = element('span', 'cs-meter-hint');
+        function sync() {
+            const open = expandedMeters.has(owner);
+            toggle.setAttribute('aria-expanded', String(open));
+            hint.textContent = t(open ? 'less' : 'more');
+            toggle.title = hint.textContent;
+            node.classList.toggle('cs-expanded', open);
+        }
+        toggle.replaceChildren(icon('activity'), document.createTextNode(t('indicators')), hint, icon('chevron-down'));
+        label.replaceChildren(toggle);
+        sync();
+    }
+    node.append(label, grid);
+    return node;
 }
 function card(field, data, compact = false) {
     const node = element(field === 'outfit' ? 'details' : 'section', `cs-card cs-${field} ${compact ? 'cs-compact' : ''}`);
@@ -399,7 +466,13 @@ function card(field, data, compact = false) {
             if (!node.isConnected || capturedKey !== activeKey || capturedKey !== chatKey(context())) return;
             settings.people[owner] = { ...settings.people[owner], outfitCollapsed: !node.open }; persist();
         });
-    } else node.append(label);
+    } else {
+        if (compact) {
+            label.classList.add('cs-sr-only');
+            if (field === 'weather') node.append(icon('cloud-sun'));
+        }
+        node.append(label);
+    }
     sourceTitle(node, data);
     if (field === 'cycle' && data?.value) {
         const cycle = cycleDetails(data.value);
@@ -408,7 +481,9 @@ function card(field, data, compact = false) {
             const count = cycle.progress === null ? cycle.count : `${t(cycle.week ? 'week' : 'day')} ${cycle.count}`;
             top.append(element('strong', '', count));
             if (cycle.phase) top.append(element('span', 'cs-cycle-phase', cycle.phase));
-            node.append(top);
+            const heading = element('div', 'cs-cycle-heading');
+            heading.append(label, top);
+            node.append(heading);
             if (cycle.progress !== null) {
                 const track = element('div', 'cs-cycle-track');
                 track.setAttribute('role', 'progressbar'); track.setAttribute('aria-label', t('cycle'));

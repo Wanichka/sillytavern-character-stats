@@ -1,5 +1,6 @@
 // Lucide SVG files are bundled locally. See assets/icons/LICENSE.
 export const ICON_FILES = {
+    activity: './assets/icons/activity.svg',
     shirt: './assets/icons/shirt.svg',
     'bag-shopping': './assets/icons/shopping-bag.svg',
     sparkle: './assets/icons/sparkle.svg',

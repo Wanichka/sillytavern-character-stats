@@ -2,28 +2,30 @@
 
 A theme-aware SillyTavern extension for viewing the user's and NPCs' current stats beside a large portrait. Works as a standalone window or as a block inside [Roleplay Tools](https://github.com/Wanichka/sillytavern-roleplay-tools).
 
+<details>
+<summary>Previous layout (v1.3 screenshots)</summary>
 <p align="center">
   <a href="docs/screenshots/player-profile.png"><img src="docs/screenshots/player-profile.png" width="48%" alt="Player profile for Alice, showing appearance, outfit, inventory, and scene details"></a>
   <a href="docs/screenshots/npc-profile.png"><img src="docs/screenshots/npc-profile.png" width="48%" alt="NPC profile for Trafalgar Law, showing appearance, outfit, current state, and status meters"></a>
 </p>
+</details>
 
 ## Features
 
 - A compact header picker with **In scene** and **All characters** filters and a persistent per-chat roster.
-- The approved profile layout: portrait and personal details at the top, followed by full-width scene sections.
+- Time and date appear together below the portrait and identity. The scene stays visible when switching profile tabs.
 - A fixed **2:3 user portrait**. Images fill the frame with proportional cropping from the top; square images no longer change the frame's shape.
 - **Square NPC portraits**. New non-square NPC uploads are rejected without replacing the previous portrait. Existing inherited portraits continue to use the square frame.
-- Name, a fine divider with a small diamond, and an editable birth date directly below it.
-- User appearance from `basic_info`, followed by free-text outfit and inventory. In narrow panels (up to 700 px of content width), outfit and inventory use the full width below the portrait and appearance; wider panels keep them beside the portrait.
-- NPC appearance from `char_info`, followed by full-width outfit and current state sections.
-- One compact card with **arousal, fatigue, and pain** meters for both the user and NPCs. Each available value has its own muted accent, score out of 100, and visible comment.
-- User sections follow this order: **appearance → outfit → inventory → cycle → meters → location → notes → date/time/weather**. NPC meters follow the current state section, before notes.
-- An always-visible **Notes** block. Notes are edited directly in the block and saved separately for each character in each chat.
+- Editable birth date under the name. Player appearance sits next to the portrait or below it on narrow panels.
+- **Player** — location and weather above two tabs. **Status** shows the cycle and meters. **Items** shows the outfit and inventory. If only one tab has enabled content, its sections appear directly.
+- **NPCs** — presence and mood beside the portrait. Current state, weather, meters, outfit and appearance follow in one column, with no tabs.
+- **Arousal, fatigue and pain** share one row. **Details** toggles the comments for that character. Unrecognized values remain visible as text.
+- Optional **Notes** below the profile, saved separately for each character in each chat.
 - **Collapsible outfits** for both the user and NPCs. Click the outfit header or use the keyboard; the expanded/collapsed choice is remembered separately for each person in each chat. Existing chats start expanded.
 - Scene date, time, and weather are shown as supplied, including long weather descriptions. No extra time-of-day label is invented.
 - Reuse Character Thoughts avatars, aliases, and display names, with optional per-chat overrides.
-- Choose visible sections and individual meters in settings. Other sections remain expanded.
-- SillyTavern theme colors, one Times New Roman font family, and locally bundled SVG icons.
+- Choose visible sections and individual meters in settings.
+- SillyTavern theme colors, Segoe UI with sans-serif fallbacks, and locally bundled SVG icons.
 - Standalone and Roleplay Tools docking modes, Russian and English interfaces, and per-chat JSON backups.
 - Disk-backed profiles and separate avatar files in SillyTavern, with verified migration from older browser storage.
 

@@ -105,12 +105,19 @@ try {
     await waitFor(`!!document.querySelector('#cs-launcher')`);
     await evaluate(`document.querySelector('#cs-launcher').click()`);
     await waitFor(`document.querySelector('.cs-time .cs-value')?.textContent==='15:05'`);
-    assert.deepEqual(await evaluate(`[...document.querySelectorAll('.cs-user .cs-card')].map(node=>node.classList[1])`), ['cs-appearance','cs-outfit','cs-inventory','cs-cycle','cs-meters','cs-location','cs-notes','cs-date','cs-time','cs-weather']);
+    assert.deepEqual(await evaluate(`[...document.querySelectorAll('.cs-user .cs-card')].map(node=>node.classList[1])`), ['cs-appearance','cs-time','cs-date','cs-location','cs-weather','cs-cycle','cs-meters','cs-outfit','cs-inventory','cs-notes']);
+    assert.ok(await evaluate(`document.querySelector('.cs-items-page').hidden && !document.querySelector('.cs-status-page').hidden`));
+    assert.equal(await evaluate(`document.querySelector('.cs-meter-comment').offsetHeight`), 0);
+    await evaluate(`document.querySelector('.cs-meter-toggle').click()`);
+    assert.ok(await evaluate(`document.querySelector('.cs-meter-comment').offsetHeight > 0`));
+    assert.ok(await evaluate(`document.querySelector('.cs-meter-value').textContent === '0%'`));
     assert.deepEqual(await evaluate(`[...document.querySelectorAll('.cs-meter-track')].map(node=>node.getAttribute('aria-valuenow'))`), ['0','14','0']);
     assert.equal(await evaluate(`document.querySelector('.cs-meter-pain .cs-meter-comment').textContent`), 'ничего не болит');
     assert.equal(await evaluate(`new Set([...document.querySelectorAll('.cs-meter-track > div')].map(node=>getComputedStyle(node).backgroundColor)).size`), 3);
     assert.equal(await evaluate(`document.querySelectorAll('.cs-meters').length`), 1);
     // Outfit folds with native keyboard controls; its preference is saved per person/chat.
+    await evaluate(`document.querySelector('.cs-profile-tab:last-child').click()`);
+    assert.ok(await evaluate(`document.querySelector('.cs-status-page').hidden && ['time','date','weather','location','inventory'].every(k=>document.querySelector('.cs-'+k).offsetHeight>0)`));
     assert.equal(await evaluate(`document.querySelector('.cs-outfit').open`), true);
     const expandedHeight = await evaluate(`document.querySelector('.cs-outfit').getBoundingClientRect().height`);
     await evaluate(`document.querySelector('.cs-outfit-summary').click()`);
@@ -122,18 +129,19 @@ try {
     await waitFor(`(await readPrefs()).people['@user']?.outfitCollapsed===false`);
     await evaluate(`document.querySelector('.cs-outfit-summary').click()`);
     await waitFor(`(await readPrefs()).people['@user']?.outfitCollapsed===true`);
+    await evaluate(`document.querySelector('.cs-profile-tab:first-child').click()`);
     assert.equal(await evaluate(`document.querySelectorAll('.cs-choice').length`), 2); // user + Camilla
     assert.equal(await evaluate(`!!document.querySelector('.cs-layout .cs-state')`), false);
     assert.equal(await evaluate(`!!document.querySelector('.cs-ornament')||!!document.querySelector('.cs-scene-label')`), false);
-    assert.ok((await evaluate(`getComputedStyle(document.querySelector('.cs-person-heading h2')).fontFamily`)).includes('Times New Roman'));
-    assert.equal(await evaluate(`document.querySelectorAll('.cs-name-divider > i').length`), 1);
+    assert.ok((await evaluate(`getComputedStyle(document.querySelector('.cs-person-heading h2')).fontFamily`)).includes('Segoe UI'));
+    assert.equal(await evaluate(`document.querySelectorAll('.cs-name-divider').length`), 1);
     assert.ok(await evaluate(`document.querySelector('.cs-cycle').getBoundingClientRect().width>=document.querySelector('.cs-upper').getBoundingClientRect().width-1`));
     assert.ok(await evaluate(`!!document.querySelector('.cs-notes').closest('.cs-layout')`));
     assert.ok(await evaluate(`document.querySelector('.cs-user .cs-portrait-image').clientHeight/document.querySelector('.cs-user .cs-portrait-image').clientWidth>1.49`));
     assert.equal(await evaluate(`getComputedStyle(document.querySelector('.cs-cycle')).background`), await evaluate(`getComputedStyle(document.querySelector('.cs-location')).background`));
     assert.notEqual(await evaluate(`getComputedStyle(document.querySelector('.cs-cycle-phase')).color`), await evaluate(`getComputedStyle(document.querySelector('.cs-cycle-top')).color`));
-    assert.equal(await evaluate(`new Set(['date','time','weather'].map(field=>{const style=getComputedStyle(document.querySelector('.cs-'+field+' .cs-value'));return [style.fontFamily,style.fontSize,style.fontWeight,style.color].join('|')})).size`), 1);
-    assert.equal(await evaluate(`document.querySelector('.cs-cycle h3').textContent`), 'Статус цикла');
+    assert.ok(await evaluate(`parseFloat(getComputedStyle(document.querySelector('.cs-time')).fontSize) > parseFloat(getComputedStyle(document.querySelector('.cs-date')).fontSize)`));
+    assert.equal(await evaluate(`document.querySelector('.cs-cycle h3').textContent`), 'Цикл');
     const notApplicableCycle = 'Day:ㅤНеㅤприменимо,ㅤдетскийㅤвозрастㅤ(11ㅤлет);ㅤPregnancy:ㅤNo;ㅤRisk:ㅤNone';
     await evaluate(`window.cycleFixtureMessage=ctx.chat[0].mes;ctx.chat[0].mes=cycleFixtureMessage.replace(/<cycle>[^<]*<\\/cycle>/,'<cycle>'+${JSON.stringify(notApplicableCycle)}+'</cycle>');emit('MESSAGE_EDITED')`);
     await waitFor(`document.querySelector('.cs-cycle-top strong')?.textContent==='Не применимо'`);
@@ -174,7 +182,8 @@ try {
     assert.equal(await evaluate(`document.querySelector('.cs-state .cs-value').textContent`), 'В метро по пути на съёмку');
     assert.equal(await evaluate(`!!document.querySelector('.cs-inventory')||!!document.querySelector('.cs-cycle')||!!document.querySelector('.cs-location')`), false);
     assert.equal(await evaluate(`document.querySelector('.cs-presence').textContent`), 'Вне сцены');
-    assert.deepEqual(await evaluate(`[...document.querySelectorAll('.cs-npc .cs-card')].map(node=>node.classList[1])`), ['cs-appearance','cs-outfit','cs-state','cs-meters','cs-notes','cs-date','cs-time','cs-weather']);
+    assert.deepEqual(await evaluate(`[...document.querySelectorAll('.cs-npc .cs-card')].map(node=>node.classList[1])`), ['cs-time','cs-date','cs-state','cs-weather','cs-meters','cs-outfit','cs-appearance','cs-notes']);
+    assert.equal(await evaluate(`document.querySelectorAll('.cs-profile-tabs').length`), 0);
     assert.deepEqual(await evaluate(`[...document.querySelectorAll('.cs-meter-track')].map(node=>node.getAttribute('aria-valuenow'))`), ['42','18','0']);
     assert.ok(await evaluate(`document.querySelector('.cs-meter-arousal .cs-meter-comment').textContent.includes('самоконтролем')`));
     assert.equal(await evaluate(`document.querySelector('.cs-outfit').open`), true, 'NPC outfit has an independent preference');
@@ -182,9 +191,9 @@ try {
     await waitFor(`(await readPrefs()).people['Ло']?.outfitCollapsed===true`);
     assert.ok((await evaluate(`document.querySelector('.cs-appearance .cs-value').textContent`)).includes('adult'));
     assert.equal(await evaluate(`document.querySelector('.cs-appearance h3').textContent`), 'Внешность');
-    assert.ok(await evaluate(`document.querySelector('.cs-state').getBoundingClientRect().top-document.querySelector('.cs-outfit').getBoundingClientRect().bottom<=12`), 'NPC state follows outfit without a separate empty grid row');
-    assert.equal(await evaluate(`document.querySelector('.cs-state').nextElementSibling.classList.contains('cs-meters')`),true);
-    assert.equal(await evaluate(`document.querySelector('.cs-meters').nextElementSibling.classList.contains('cs-notes')`),true);
+    assert.ok(await evaluate(`document.querySelector('.cs-outfit').getBoundingClientRect().top >= document.querySelector('.cs-meters').getBoundingClientRect().bottom - 1`));
+    assert.equal(await evaluate(`document.querySelector('.cs-weather').nextElementSibling.classList.contains('cs-meters')`),true);
+    assert.equal(await evaluate(`document.querySelector('.cs-meters').nextElementSibling.classList.contains('cs-outfit')`),true);
     assert.equal(await evaluate(`document.querySelector('.cs-notes-input').value`),'');
     await evaluate(`document.querySelector('.cs-notes-input').value='Знаком с Алисой';document.querySelector('.cs-notes-save').click()`);
     await screenshot('npc.png');
@@ -270,7 +279,7 @@ try {
         await evaluate(`var portrait=document.createElement('canvas');portrait.width=100;portrait.height=${height};portrait.getContext('2d').fillRect(0,0,100,${height});var shared=JSON.parse(localStorage.getItem('ct_profiles_v1'));shared.p.uploads['Ло']=portrait.toDataURL();localStorage.setItem('ct_profiles_v1',JSON.stringify(shared));document.querySelector('[aria-label="Обновить данные"]').click()`);
         await waitFor(`document.querySelector('.cs-portrait-image img')?.naturalHeight===${height}`);
         assert.ok(await evaluate(`[...document.querySelectorAll('.cs-layout .cs-card')].every(node=>{const box=node.getBoundingClientRect(),outer=document.querySelector('.cs-layout').getBoundingClientRect();return box.left>=outer.left-1&&box.right<=outer.right+1})`), `Portrait ratio ${height}/100 does not push data outside the layout`);
-        assert.ok(await evaluate(`document.querySelector('.cs-state').getBoundingClientRect().top-document.querySelector('.cs-outfit').getBoundingClientRect().bottom<=12`), 'State spacing stays compact for every portrait ratio');
+        assert.ok(await evaluate(`document.querySelector('.cs-outfit').getBoundingClientRect().top-document.querySelector('.cs-meters').getBoundingClientRect().bottom<=12`), 'Outfit spacing stays compact for every portrait ratio');
         assert.ok(await evaluate(`document.querySelector('.cs-portrait-image img').getBoundingClientRect().height<=302`), 'The fixed square NPC frame stays bounded');
     }
     await evaluate(`document.querySelector('.cs-choice').click()`);
@@ -291,13 +300,15 @@ try {
     } catch (error) { if(error.code!=='ENOENT')throw error; }
     await evaluate(`var inherited=document.createElement('style');inherited.id='heading-theme-fixture';inherited.textContent='#cs-panel h3{border-left:3px solid gold!important;box-shadow:inset 3px 0 gold!important}#cs-panel h3::before{content:"";display:block;width:3px;background:gold}';document.head.append(inherited)`);
     const rect = selector => evaluate(`document.querySelector('${selector}').getBoundingClientRect().toJSON()`);
+    await evaluate(`document.querySelector('.cs-profile-tab:last-child').click()`);
     for(const width of [570,730,1000]) {
         await evaluate(`document.querySelector('#cs-panel').style.width='${width}px'`);
         const outer=await rect('.cs-upper'),outfit=await rect('.cs-outfit'),inventory=await rect('.cs-inventory');
-        if(width<=730){assert.ok(outfit.width>=outer.width-1);assert.ok(inventory.width>=outer.width-1);assert.ok(outfit.top>=Math.max((await rect('.cs-portrait')).bottom,(await rect('.cs-appearance')).bottom)-1);}
-        else assert.ok(outfit.left>(await rect('.cs-portrait')).right);
+        {assert.ok(outfit.width>=outer.width-1);assert.ok(inventory.width>=outer.width-1);assert.ok(outfit.top>=Math.max((await rect('.cs-portrait')).bottom,(await rect('.cs-appearance')).bottom)-1);}
+        assert.ok(outfit.top >= (await rect('.cs-weather')).bottom);
         assert.ok(await evaluate(`[...document.querySelectorAll('.cs-card h3')].every(n=>getComputedStyle(n).borderLeftWidth==='0px'&&getComputedStyle(n).boxShadow==='none'&&getComputedStyle(n,'::before').content==='none')`));
     }
+    await evaluate(`document.querySelector('.cs-profile-tab:first-child').click()`);
     await evaluate(`Object.assign(document.querySelector('#cs-panel').style,{width:'570px',top:'16px'})`);
     const userPanel=await rect('#cs-panel');
     const userShot=await send('Page.captureScreenshot',{format:'png',clip:{x:userPanel.x,y:userPanel.y,width:userPanel.width,height:userPanel.height,scale:1}});
@@ -315,7 +326,7 @@ try {
     const profilePanel=await rect('#cs-panel');
     const profileShot=await send('Page.captureScreenshot',{format:'png',clip:{x:profilePanel.x,y:profilePanel.y,width:profilePanel.width,height:profilePanel.height,scale:1}});
     await writeFile(path.join(out,'profile-user-meters.png'),Buffer.from(profileShot.data,'base64'));
-    const metersArea=await evaluate(`(()=>{const first=document.querySelector('.cs-cycle').getBoundingClientRect(),last=document.querySelector('.cs-location').getBoundingClientRect();return {x:first.x,y:first.y,width:first.width,height:last.bottom-first.y}})()`);
+    const metersArea=await evaluate(`(()=>{const first=document.querySelector('.cs-cycle').getBoundingClientRect(),last=document.querySelector('.cs-meters').getBoundingClientRect();return {x:first.x,y:first.y,width:first.width,height:last.bottom-first.y}})()`);
     const metersShot=await send('Page.captureScreenshot',{format:'png',clip:{...metersArea,scale:1}});
     await writeFile(path.join(out,'user-meters-detail.png'),Buffer.from(metersShot.data,'base64'));
     await evaluate(`[...document.querySelectorAll('.cs-choice')].find(b=>b.textContent.includes('Капитан')).click()`);
