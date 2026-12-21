@@ -60,7 +60,7 @@
 #cs-panel .cs-picker-menu .cs-choice.cs-active { background: var(--cs-hover); color: var(--cs-accent); border-color: var(--cs-border); }
 #cs-panel .cs-controls { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
 #cs-panel .cs-controls .cs-button { padding: 5px 9px; }
-#cs-panel .cs-body { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 16px; overscroll-behavior: auto; container-type: inline-size; scrollbar-width: thin; scrollbar-color: var(--cs-border) transparent; }
+#cs-panel .cs-body { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 16px; overscroll-behavior: auto; container-type: inline-size; scrollbar-gutter: stable; scrollbar-width: thin; scrollbar-color: var(--cs-border) transparent; }
 #cs-panel .cs-notice { padding: 8px 14px; color: var(--cs-accent); border-bottom: 1px solid var(--cs-border); }
 #cs-panel .cs-filter { display: flex; gap: 5px; flex-wrap: wrap; }
 #cs-panel .cs-filter button { font-size: 12px; }

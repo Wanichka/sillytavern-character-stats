@@ -115,6 +115,37 @@ try {
     assert.equal(await evaluate(`document.querySelector('.cs-meter-pain .cs-meter-comment').textContent`), 'ничего не болит');
     assert.equal(await evaluate(`new Set([...document.querySelectorAll('.cs-meter-track > div')].map(node=>getComputedStyle(node).backgroundColor)).size`), 3);
     assert.equal(await evaluate(`document.querySelectorAll('.cs-meters').length`), 1);
+    // Only the Items tab overflows. A classic scrollbar must not shrink the portrait or reflow the header.
+    const [statusView, itemsView, restoredView] = await evaluate(`(() => {
+        const panel = document.querySelector('#cs-panel');
+        const body = panel.querySelector('.cs-body');
+        const outfit = panel.querySelector('.cs-outfit .cs-value');
+        const originalStyle = panel.style.cssText;
+        const originalText = outfit.textContent;
+        const measure = () => ({
+            overflow: body.scrollHeight > body.clientHeight,
+            boxes: ['.cs-portrait', '.cs-person-heading', '.cs-time', '.cs-profile-tabs'].map(selector => {
+                const { x, y, width, height } = panel.querySelector(selector).getBoundingClientRect();
+                return [x, y, width, height];
+            }),
+        });
+        try {
+            Object.assign(panel.style, { width: '584px', height: '1000px', maxHeight: 'none', top: '8px' });
+            outfit.textContent = originalText.repeat(60);
+            const status = measure();
+            panel.querySelector('.cs-profile-tab:last-child').click();
+            const items = measure();
+            panel.querySelector('.cs-profile-tab:first-child').click();
+            return [status, items, measure()];
+        } finally {
+            outfit.textContent = originalText;
+            panel.style.cssText = originalStyle;
+        }
+    })()`);
+    assert.equal(statusView.overflow, false);
+    assert.equal(itemsView.overflow, true);
+    assert.deepEqual(itemsView.boxes, statusView.boxes);
+    assert.deepEqual(restoredView, statusView);
     // Outfit folds with native keyboard controls; its preference is saved per person/chat.
     await evaluate(`document.querySelector('.cs-profile-tab:last-child').click()`);
     assert.ok(await evaluate(`document.querySelector('.cs-status-page').hidden && ['time','date','weather','location','inventory'].every(k=>document.querySelector('.cs-'+k).offsetHeight>0)`));
